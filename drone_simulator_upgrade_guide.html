@@ -1,0 +1,513 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:inherit}
+.wrap{padding:1.5rem 0;max-width:680px}
+.phase-nav{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.phase-btn{padding:6px 14px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit}
+.phase-btn.active{background:var(--color-background-primary);border-color:var(--color-border-primary);color:var(--color-text-primary);font-weight:500}
+.phase-btn:hover:not(.active){border-color:var(--color-border-primary)}
+.phase{display:none}
+.phase.active{display:block}
+.phase-header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.phase-badge{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;font-size:13px;font-weight:500;flex-shrink:0}
+.b-teal{background:var(--color-background-success);color:var(--color-text-success)}
+.b-blue{background:var(--color-background-info);color:var(--color-text-info)}
+.b-amber{background:#FAEEDA;color:#633806}
+.b-purple{background:#EEEDFE;color:#3C3489}
+@media(prefers-color-scheme:dark){
+  .b-amber{background:#412402;color:#FAC775}
+  .b-purple{background:#26215C;color:#AFA9EC}
+}
+.phase-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.phase-meta{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.step-list{display:flex;flex-direction:column;gap:12px}
+.step{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.step-head{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;user-select:none}
+.step-head:hover{background:var(--color-background-secondary)}
+.step-num{font-size:11px;font-weight:500;color:var(--color-text-tertiary);min-width:18px}
+.step-label{font-size:14px;font-weight:500;color:var(--color-text-primary);flex:1}
+.step-tag{font-size:11px;padding:2px 8px;border-radius:10px;background:var(--color-background-secondary);color:var(--color-text-secondary);white-space:nowrap}
+.chevron{font-size:12px;color:var(--color-text-tertiary);transition:transform .2s}
+.step-body{display:none;padding:0 14px 14px;border-top:0.5px solid var(--color-border-tertiary)}
+.step-body.open{display:block}
+.chevron.open{transform:rotate(180deg)}
+.desc{font-size:13px;color:var(--color-text-secondary);margin:10px 0 10px;line-height:1.6}
+.file-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.code-block{background:var(--color-background-tertiary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 14px;font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);line-height:1.7;overflow-x:auto;white-space:pre;position:relative}
+.copy-btn{position:absolute;top:6px;right:8px;font-size:11px;padding:3px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;font-family:inherit;transition:all .15s}
+.copy-btn:hover{color:var(--color-text-primary)}
+.note{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-left:2px solid var(--color-border-info);padding:8px 10px;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;margin-top:10px;line-height:1.5}
+.code-wrap{position:relative;margin-bottom:10px}
+.section-label{font-size:12px;color:var(--color-text-secondary);margin:12px 0 4px;font-weight:500}
+.progress-bar{height:3px;background:var(--color-border-tertiary);border-radius:2px;margin-bottom:1.25rem;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .3s;background:var(--color-text-success)}
+.done-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--color-border-secondary);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .15s}
+.done-check.checked{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+</style>
+<div class="wrap">
+  <h2 style="sr-only">Drone simulator upgrade guide</h2>
+  <div class="phase-nav" id="pnav">
+    <button class="phase-btn active" onclick="showPhase(0)">1 · Keyboard hybrid</button>
+    <button class="phase-btn" onclick="showPhase(1)">2 · FPV camera</button>
+    <button class="phase-btn" onclick="showPhase(2)">3 · YOLO detection</button>
+    <button class="phase-btn" onclick="showPhase(3)">4 · Environment</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+  <!-- PHASE 1 -->
+  <div class="phase active" id="p0">
+    <div class="phase-header">
+      <div class="phase-badge b-teal">1</div>
+      <div><div class="phase-title">Keyboard + Gesture Hybrid Control</div><div class="phase-meta">~30 min · No new dependencies</div></div>
+    </div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">01</span>
+          <span class="step-label">Add keyboard handler to drone_sim.py</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Inside your main loop, right after the Pygame event pump, read pressed keys every frame. Keyboard input takes priority; gestures act as fallback only when no key is held.</p>
+          <p class="file-label">src/drone_sim.py — inside main loop</p>
+          <div class="code-wrap"><div class="code-block" id="c0"><button class="copy-btn" onclick="cp('c0',this)">copy</button>keys = pygame.key.get_pressed()
+
+if   keys[pygame.K_w]:     command = "MOVE_FORWARD"
+elif keys[pygame.K_s]:     command = "MOVE_BACKWARD"
+elif keys[pygame.K_a]:     command = "ROTATE_LEFT"
+elif keys[pygame.K_d]:     command = "ROTATE_RIGHT"
+elif keys[pygame.K_SPACE]: command = "TAKEOFF"
+elif keys[pygame.K_l]:     command = "LAND"
+elif keys[pygame.K_q]:     command = "ASCEND"
+elif keys[pygame.K_e]:     command = "DESCEND"
+else:
+    command = gesture_command   # fall back to hand gesture</div></div>
+          <div class="note">Make sure this block replaces (or wraps around) wherever you currently set <code>command</code> from the gesture result — don't let the gesture assignment overwrite it afterward.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">02</span>
+          <span class="step-label">Register the new commands in physics</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Open your physics/drone_physics.py (or wherever velocity is applied) and add cases for ASCEND and DESCEND.</p>
+          <p class="file-label">src/physics/drone_physics.py — inside update()</p>
+          <div class="code-wrap"><div class="code-block" id="c1"><button class="copy-btn" onclick="cp('c1',this)">copy</button>if command == "ASCEND":
+    self.velocity_y += self.thrust
+elif command == "DESCEND":
+    self.velocity_y -= self.thrust</div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">03</span>
+          <span class="step-label">Show active control source in HUD</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">In your HUD overlay, display whether keyboard or gesture is active — useful during demos.</p>
+          <p class="file-label">src/ui/hud.py (or wherever you render text)</p>
+          <div class="code-wrap"><div class="code-block" id="c2"><button class="copy-btn" onclick="cp('c2',this)">copy</button>ctrl_mode = "KEYBOARD" if any_key_pressed else "GESTURE"
+cv2.putText(frame, f"INPUT: {ctrl_mode}", (10, 30),
+            cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0,255,180), 1)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase" id="p1">
+    <div class="phase-header">
+      <div class="phase-badge b-blue">2</div>
+      <div><div class="phase-title">FPV First-Person Camera</div><div class="phase-meta">~1 hr · No new dependencies</div></div>
+    </div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">01</span>
+          <span class="step-label">Add camera mode state variable</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Near the top of drone_sim.py, add a boolean toggle and bind V key to flip it.</p>
+          <p class="file-label">src/drone_sim.py — initialisation</p>
+          <div class="code-wrap"><div class="code-block" id="c3"><button class="copy-btn" onclick="cp('c3',this)">copy</button>fpv_mode = False   # start in third-person
+
+# — inside your event loop —
+for event in pygame.event.get():
+    if event.type == pygame.KEYDOWN:
+        if event.key == pygame.K_v:
+            fpv_mode = not fpv_mode</div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">02</span>
+          <span class="step-label">Replace gluLookAt in drone_renderer.py</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Find your existing gluLookAt call and wrap it in an if/else based on fpv_mode. The FPV eye is placed at the drone's position; it looks in the direction the drone is heading.</p>
+          <p class="file-label">src/render/drone_renderer.py — inside render()</p>
+          <div class="code-wrap"><div class="code-block" id="c4"><button class="copy-btn" onclick="cp('c4',this)">copy</button>import math
+
+def set_camera(drone, fpv_mode):
+    if fpv_mode:
+        # Eye IS the drone, looking along its heading
+        yaw_rad = math.radians(drone.yaw)
+        look_x  = drone.x + math.sin(yaw_rad)
+        look_z  = drone.z - math.cos(yaw_rad)
+        gluLookAt(
+            drone.x, drone.y,  drone.z,   # eye
+            look_x,  drone.y,  look_z,    # center
+            0, 1, 0                        # up
+        )
+    else:
+        # Classic third-person: camera behind and above
+        gluLookAt(
+            drone.x,     drone.y + 5,  drone.z + 12,
+            drone.x,     drone.y,      drone.z,
+            0, 1, 0
+        )</div></div>
+          <div class="note">If your drone stores yaw in radians already, drop the math.radians() call. Adjust the +12 offset for the third-person distance you prefer.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">03</span>
+          <span class="step-label">Show camera mode in HUD</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="file-label">src/ui/hud.py</p>
+          <div class="code-wrap"><div class="code-block" id="c5"><button class="copy-btn" onclick="cp('c5',this)">copy</button">cam_label = "FPV" if fpv_mode else "3RD"
+cv2.putText(frame, f"CAM: {cam_label}  [V] toggle",
+            (10, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+            (0, 200, 255), 1)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase" id="p2">
+    <div class="phase-header">
+      <div class="phase-badge b-amber">3</div>
+      <div><div class="phase-title">YOLO Object Detection</div><div class="phase-meta">~2 hrs · pip install ultralytics</div></div>
+    </div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">01</span>
+          <span class="step-label">Install ultralytics and update requirements</span>
+          <span class="step-tag">Terminal</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <div class="code-wrap"><div class="code-block" id="c6"><button class="copy-btn" onclick="cp('c6',this)">copy</button">pip install ultralytics</div></div>
+          <p class="file-label">requirements.txt — add line</p>
+          <div class="code-wrap"><div class="code-block" id="c7"><button class="copy-btn" onclick="cp('c7',this)">copy</button">ultralytics>=8.0</div></div>
+          <div class="note">The YOLOv8 nano model (~6 MB) auto-downloads on first run. No manual model file needed.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">02</span>
+          <span class="step-label">Create src/ai/object_detector.py</span>
+          <span class="step-tag">New file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Create the directory src/ai/ and add __init__.py (empty), then this file.</p>
+          <p class="file-label">src/ai/object_detector.py</p>
+          <div class="code-wrap"><div class="code-block" id="c8"><button class="copy-btn" onclick="cp('c8',this)">copy</button">import cv2
+from ultralytics import YOLO
+
+TARGETS = {"person", "car", "truck", "bus", "motorbike"}
+COLORS  = {"person": (0,255,100), "car": (0,200,255),
+           "truck":  (255,180,0), "bus": (255,100,0),
+           "motorbike": (200,0,255)}
+
+class ObjectDetector:
+    def __init__(self, model="yolov8n.pt", conf=0.45):
+        self.model  = YOLO(model)
+        self.conf   = conf
+        self.counts = {}   # {"person": 2, ...}
+
+    def detect(self, frame_bgr):
+        results = self.model(frame_bgr, verbose=False,
+                             conf=self.conf)[0]
+        self.counts = {}
+        for box in results.boxes:
+            cls  = int(box.cls[0])
+            conf = float(box.conf[0])
+            name = self.model.names[cls]
+            if name not in TARGETS:
+                continue
+            self.counts[name] = self.counts.get(name, 0) + 1
+            x1, y1, x2, y2 = map(int, box.xyxy[0])
+            color = COLORS.get(name, (255,255,255))
+            cv2.rectangle(frame_bgr, (x1,y1), (x2,y2), color, 1)
+            cv2.putText(frame_bgr, f"{name} {conf:.2f}",
+                        (x1, y1-6),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                        color, 1)
+        return frame_bgr
+
+    def summary(self):
+        return "  ".join(f"{k}:{v}" for k,v in self.counts.items())</div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">03</span>
+          <span class="step-label">Wire detector into drone_sim.py</span>
+          <span class="step-tag">Edit file</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="file-label">src/drone_sim.py — imports + init</p>
+          <div class="code-wrap"><div class="code-block" id="c9"><button class="copy-btn" onclick="cp('c9',this)">copy</button">from src.ai.object_detector import ObjectDetector
+
+detector     = ObjectDetector()
+yolo_enabled = False   # toggle with Y key
+
+# — event loop —
+if event.key == pygame.K_y:
+    yolo_enabled = not yolo_enabled</div></div>
+          <p class="file-label">Inside main loop — after reading the webcam frame</p>
+          <div class="code-wrap"><div class="code-block" id="c10"><button class="copy-btn" onclick="cp('c10',this)">copy</button">if yolo_enabled:
+    frame = detector.detect(frame)
+    cv2.putText(frame, detector.summary(),
+                (10, frame.shape[0]-10),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                (200,200,200), 1)</div></div>
+          <div class="note">Keep YOLO on a toggle (Y key) so you can disable it during gesture demos — it adds ~30–60 ms per frame on CPU.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase" id="p3">
+    <div class="phase-header">
+      <div class="phase-badge b-purple">4</div>
+      <div><div class="phase-title">Realistic Environment + Graphics</div><div class="phase-meta">~3–4 hrs · No new dependencies</div></div>
+    </div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">01</span>
+          <span class="step-label">Add ground plane</span>
+          <span class="step-tag">Edit renderer</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Draw a large grid-shaded quad below the drone. No texture file needed — a two-tone checkerboard in pure OpenGL looks clean.</p>
+          <p class="file-label">src/render/drone_renderer.py</p>
+          <div class="code-wrap"><div class="code-block" id="c11"><button class="copy-btn" onclick="cp('c11',this)">copy</button">def draw_ground(size=60, tile=4):
+    glBegin(GL_QUADS)
+    for x in range(-size, size, tile):
+        for z in range(-size, size, tile):
+            # checkerboard based on tile parity
+            if ((x // tile) + (z // tile)) % 2 == 0:
+                glColor3f(0.22, 0.55, 0.28)   # dark green
+            else:
+                glColor3f(0.30, 0.65, 0.35)   # light green
+            y = 0
+            glVertex3f(x,        y, z)
+            glVertex3f(x+tile,   y, z)
+            glVertex3f(x+tile,   y, z+tile)
+            glVertex3f(x,        y, z+tile)
+    glEnd()</div></div>
+          <div class="note">Call draw_ground() once per frame before drawing the drone. Increase tile for larger squares.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">02</span>
+          <span class="step-label">Add simple buildings</span>
+          <span class="step-tag">Edit renderer</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Place grey box buildings at fixed world positions. All pure GL_QUADS — no external assets needed.</p>
+          <p class="file-label">src/render/drone_renderer.py</p>
+          <div class="code-wrap"><div class="code-block" id="c12"><button class="copy-btn" onclick="cp('c12',this)">copy</button">BUILDINGS = [
+    (-20, 6,  -18),   # (x, height, z)
+    ( 15, 9,  -22),
+    (-10, 4,   20),
+    ( 25, 12, -10),
+    (  5, 5,   30),
+]
+
+def draw_box(cx, h, cz, w=4, d=4):
+    glColor3f(0.45, 0.45, 0.48)
+    glBegin(GL_QUADS)
+    # front
+    glVertex3f(cx-w, 0, cz+d); glVertex3f(cx+w, 0, cz+d)
+    glVertex3f(cx+w, h, cz+d); glVertex3f(cx-w, h, cz+d)
+    # back
+    glVertex3f(cx+w, 0, cz-d); glVertex3f(cx-w, 0, cz-d)
+    glVertex3f(cx-w, h, cz-d); glVertex3f(cx+w, h, cz-d)
+    # left
+    glVertex3f(cx-w, 0, cz-d); glVertex3f(cx-w, 0, cz+d)
+    glVertex3f(cx-w, h, cz+d); glVertex3f(cx-w, h, cz-d)
+    # right
+    glVertex3f(cx+w, 0, cz+d); glVertex3f(cx+w, 0, cz-d)
+    glVertex3f(cx+w, h, cz-d); glVertex3f(cx+w, h, cz+d)
+    # roof (slightly lighter)
+    glColor3f(0.5, 0.5, 0.53)
+    glVertex3f(cx-w, h, cz-d); glVertex3f(cx+w, h, cz-d)
+    glVertex3f(cx+w, h, cz+d); glVertex3f(cx-w, h, cz+d)
+    glEnd()
+
+def draw_buildings():
+    for bx, bh, bz in BUILDINGS:
+        draw_box(bx, bh, bz)</div></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">03</span>
+          <span class="step-label">Add distance fog</span>
+          <span class="step-tag">Edit renderer</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Two lines in your OpenGL setup function make far objects fade out — instant atmosphere.</p>
+          <p class="file-label">src/render/drone_renderer.py — inside init_gl()</p>
+          <div class="code-wrap"><div class="code-block" id="c13"><button class="copy-btn" onclick="cp('c13',this)">copy</button">from OpenGL.GL import *
+
+# Call once during OpenGL setup
+glEnable(GL_FOG)
+glFogi(GL_FOG_MODE,    GL_LINEAR)
+glFogf(GL_FOG_START,   30.0)
+glFogf(GL_FOG_END,     80.0)
+glFogfv(GL_FOG_COLOR,  [0.53, 0.80, 0.92, 1.0])  # sky blue</div></div>
+          <div class="note">Match GL_FOG_COLOR to your sky/background clear colour for seamless blending.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">04</span>
+          <span class="step-label">Add glowing propellers</span>
+          <span class="step-tag">Edit renderer</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Draw spinning semi-transparent discs at rotor positions. The spin angle increments each frame.</p>
+          <p class="file-label">src/render/drone_renderer.py</p>
+          <div class="code-wrap"><div class="code-block" id="c14"><button class="copy-btn" onclick="cp('c14',this)">copy</button">import math
+
+_rotor_angle = 0.0
+
+ROTOR_OFFSETS = [
+    ( 1.2, 0.05,  1.2),
+    (-1.2, 0.05,  1.2),
+    ( 1.2, 0.05, -1.2),
+    (-1.2, 0.05, -1.2),
+]
+
+def draw_rotors(drone_x, drone_y, drone_z):
+    global _rotor_angle
+    _rotor_angle = (_rotor_angle + 12) % 360
+
+    glEnable(GL_BLEND)
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+    glColor4f(0.6, 0.9, 1.0, 0.5)   # cyan tint, semi-transparent
+
+    for ox, oy, oz in ROTOR_OFFSETS:
+        cx = drone_x + ox
+        cy = drone_y + oy
+        cz = drone_z + oz
+        r  = 0.55
+        segments = 16
+        glBegin(GL_TRIANGLE_FAN)
+        glVertex3f(cx, cy, cz)
+        for i in range(segments + 1):
+            a = math.radians(_rotor_angle + i * 360 / segments)
+            glVertex3f(cx + r*math.cos(a), cy, cz + r*math.sin(a))
+        glEnd()
+
+    glDisable(GL_BLEND)</div></div>
+          <div class="note">Call draw_rotors(drone.x, drone.y, drone.z) after drawing the drone body each frame.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head" onclick="tog(this)">
+          <div class="done-check" onclick="chk(event,this)"></div>
+          <span class="step-num">05</span>
+          <span class="step-label">Set sky background colour</span>
+          <span class="step-tag">Edit renderer</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="step-body">
+          <p class="desc">Change the OpenGL clear colour from black to sky blue so the horizon matches the fog.</p>
+          <p class="file-label">src/render/drone_renderer.py — init_gl()</p>
+          <div class="code-wrap"><div class="code-block" id="c15"><button class="copy-btn" onclick="cp('c15',this)">copy</button">glClearColor(0.53, 0.80, 0.92, 1.0)   # sky blue</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let checks = {};
+
+function showPhase(i) {
+  document.querySelectorAll('.phase').forEach((p,j) => p.classList.toggle('active', j===i));
+  document.querySelectorAll('.phase-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+}
+
+function tog(head) {
+  const body = head.nextElementSibling;
+  const chev = head.querySelector('.chevron');
+  const open = body.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function chk(e, el) {
+  e.stopPropagation();
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('.done-check').length;
+  const done = document.querySelectorAll('.done-check.checked').length;
+  document.getElementById('prog').style.width = (done/all*100).toFixed(0)+'%';
+}
+
+function cp(id, btn) {
+  const el = document.getElementById(id);
+  const text = el.innerText.replace(/^copy\n/, '');
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+</script>

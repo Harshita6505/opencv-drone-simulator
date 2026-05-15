@@ -13,6 +13,8 @@ def draw_status_panel(
     command: GestureCommand,
     state: DroneState,
     fps: float,
+    input_mode: str = "GESTURE",
+    camera_mode: str = "3RD",
 ) -> np.ndarray:
     overlay = frame.copy()
     h, w, _ = frame.shape
@@ -23,6 +25,7 @@ def draw_status_panel(
 
     lines = [
         f"Gesture: {command.action.name}",
+        f"Input: {input_mode}   Camera: {camera_mode}",
         f"Drone: {state.status}",
         f"Pos: x={state.position[0]:.2f} y={state.position[1]:.2f} z={state.position[2]:.2f}",
         f"FPS: {fps:05.1f}",

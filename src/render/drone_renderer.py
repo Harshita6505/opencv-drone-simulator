@@ -1,6 +1,7 @@
 """OpenGL routines to render the drone and overlays."""
 from __future__ import annotations
 
+import math
 from typing import Tuple
 
 from OpenGL.GL import (
@@ -60,19 +61,41 @@ class DroneRenderer:
         self.width, self.height = width, height
         self._set_perspective(width, height)
 
-    def draw(self, state: DroneState, fps: float, dt: float) -> None:
+    def draw(self, state: DroneState, fps: float, dt: float, fpv_mode: bool = False) -> None:
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
         glLoadIdentity()
-        cam_target = state.position + np.array([0.0, 0.2, 0.0], dtype=np.float32)
-        cam_eye = cam_target + np.array([2.2, 1.5, 4.5], dtype=np.float32)
-        gluLookAt(
-            cam_eye[0], cam_eye[1], cam_eye[2],
-            cam_target[0], cam_target[1], cam_target[2],
-            0.0, 1.0, 0.0,
-        )
-        self._draw_ground_grid()
+        if fpv_mode:
+            yaw = float(state.rotation[2])
+            look_x = float(state.position[0] + math.sin(yaw))
+            look_z = float(state.position[2] - math.cos(yaw))
+            gluLookAt(
+                float(state.position[0]), float(state.position[1] + 0.18), float(state.position[2]),
+                look_x, float(state.position[1] + 0.18), look_z,
+                0.0, 1.0, 0.0,
+            )
+        else:
+            cam_target = state.position + np.array([0.0, 0.2, 0.0], dtype=np.float32)
+            cam_eye = cam_target + np.array([2.2, 1.5, 4.5], dtype=np.float32)
+            gluLookAt(
+                cam_eye[0],
+                cam_eye[1],
+                cam_eye[2],
+                cam_target[0],
+                cam_target[1],
+                cam_target[2],
+                0.0,
+                1.0,
+                0.0,
+            )
+        self._draw_environment()
         self._draw_drone(state, dt)
         self._draw_overlay(state, fps)
+
+    def _draw_environment(self) -> None:
+        self._draw_ground_grid()
+        self._draw_ground_plane()
+        self._draw_runway()
+        self._draw_buildings()
 
     def _draw_ground_grid(self) -> None:
         glColor3f(0.2, 0.25, 0.3)
@@ -85,6 +108,57 @@ class DroneRenderer:
             glVertex3f(-size, 0.0, i)
             glVertex3f(size, 0.0, i)
         glEnd()
+
+    def _draw_ground_plane(self) -> None:
+        glColor3f(0.08, 0.1, 0.12)
+        glBegin(GL_QUADS)
+        glVertex3f(-20.0, -0.01, -20.0)
+        glVertex3f(20.0, -0.01, -20.0)
+        glVertex3f(20.0, -0.01, 20.0)
+        glVertex3f(-20.0, -0.01, 20.0)
+        glEnd()
+
+    def _draw_runway(self) -> None:
+        glColor3f(0.18, 0.18, 0.2)
+        glBegin(GL_QUADS)
+        glVertex3f(-8.0, 0.0, -1.1)
+        glVertex3f(8.0, 0.0, -1.1)
+        glVertex3f(8.0, 0.0, 1.1)
+        glVertex3f(-8.0, 0.0, 1.1)
+        glEnd()
+
+        glColor3f(0.9, 0.9, 0.6)
+        glBegin(GL_QUADS)
+        for i in range(-7, 8, 2):
+            glVertex3f(i, 0.01, -0.06)
+            glVertex3f(i + 1.0, 0.01, -0.06)
+            glVertex3f(i + 1.0, 0.01, 0.06)
+            glVertex3f(i, 0.01, 0.06)
+        glEnd()
+
+    def _draw_buildings(self) -> None:
+        building_specs = [
+            (-12.0, 0.0, -8.0, 1.2, 2.6, 1.2),
+            (-15.0, 0.0, -2.5, 1.0, 3.8, 1.0),
+            (-13.0, 0.0, 6.0, 1.5, 2.2, 1.5),
+            (-7.5, 0.0, 9.0, 1.2, 4.6, 1.2),
+            (6.5, 0.0, -9.0, 1.4, 3.0, 1.4),
+            (10.5, 0.0, -3.5, 1.8, 5.2, 1.8),
+            (12.5, 0.0, 6.5, 1.1, 2.9, 1.1),
+            (16.0, 0.0, 1.5, 1.6, 4.1, 1.6),
+        ]
+        for x, y, z, sx, sy, sz in building_specs:
+            self._draw_building(x, y, z, sx, sy, sz)
+
+    def _draw_building(self, x: float, y: float, z: float, sx: float, sy: float, sz: float) -> None:
+        glPushMatrix()
+        glTranslatef(x, y + sy * 0.5, z)
+        glScalef(sx, sy, sz)
+        glColor3f(0.22, 0.24, 0.28)
+        self._draw_box(1.0, 1.0, 1.0)
+        glColor3f(0.3, 0.34, 0.4)
+        glLineWidth(1.0)
+        glPopMatrix()
 
     def _draw_drone(self, state: DroneState, dt: float) -> None:
         glPushMatrix()
