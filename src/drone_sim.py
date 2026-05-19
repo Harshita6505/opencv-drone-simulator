@@ -88,7 +88,7 @@ def main() -> None:
 
     running = True
     dt = 0.0
-
+    _yolo_frame_count = 0
     try:
         while running:
             dt = clock.tick(config.MAX_FPS) / 1000.0
